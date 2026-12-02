@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZeroTrust G2 | ESPE</title>
+<style>
+*{box-sizing:border-box}
+:root{
+    --bg:#0b1120;
+    --panel:#172235;
+    --border:#29384f;
+    --green:#4ade80;
+    --red:#f87171;
+    --muted:#94a3b8;
+}
+body{
+    margin:0;
+    background:var(--bg);
+    color:#f1f5f9;
+    font-family:Arial,sans-serif;
+}
+main{max-width:1050px;margin:auto;padding:30px 20px}
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    padding-bottom:22px;
+}
+h1,h2,h3,p{margin:8px 0}
+h1{font-size:28px}
+h2{font-size:22px}
+h3{font-size:16px}
+small,.muted{color:var(--muted)}
+.secure{color:var(--green);font-size:13px}
+.intro{margin:26px 0}
+.panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:22px;
+    border-radius:14px;
+    margin-bottom:18px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:14px;
+}
+.metric{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+}
+.metric strong{
+    display:block;
+    margin:12px 0;
+    overflow-wrap:anywhere;
+}
+.metric span{font-size:13px;color:var(--muted)}
+input,select{
+    background:#0b1120;
+    color:white;
+    border:1px solid #475569;
+    border-radius:8px;
+    padding:13px;
+    font-size:14px;
+}
+input{width:100%;margin:14px 0}
+button{
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:13px 18px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:wait}
+.blue{background:#2563eb}
+.green{background:#047857}
+.purple{background:#6d28d9}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.actions button{flex:1}
+.context{margin:25px 0}
+.control{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    margin:16px 0;
+}
+.full{width:100%}
+.result{
+    padding:20px;
+    margin-top:18px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--panel);
+}
+.success{color:var(--green)}
+.error{color:var(--red)}
+details{
+    margin-top:18px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:15px;
+}
+summary{cursor:pointer;color:var(--muted)}
+pre{
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    font-size:12px;
+    color:#cbd5e1;
+}
+footer{
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:24px 0;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+    <div>
+        <h1>ZeroTrust G2</h1>
+        <small>ESPE | Seguridad Informatica</small>
+    </div>
+    <span class="secure" id="conexion"></span>
+</header>
+
+<section class="intro">
+    <h2>Control de acceso seguro</h2>
+    <p class="muted">Taller Nro. 02 |
+    Autenticacion Passwordless WebAuthn / FIDO2</p>
+</section>
+
+<section class="panel">
+    <h3>01. Identidad digital</h3>
+    <small>Registro y autenticacion sin contrasena</small>
+
+    <input id="usuario" placeholder="Nombre de usuario"
+           aria-label="Nombre de usuario">
+
+    <div class="actions">
+        <button class="blue" onclick="registrar()">
+            Registrar FIDO2
+        </button>
+        <button class="green" onclick="iniciarSesion()">
+            Iniciar sesion FIDO2
+        </button>
+    </div>
+</section>
+
+<section class="context">
+    <h3>02. Evaluacion del contexto</h3>
+    <div class="grid">
+
+        <div class="metric">
+            <small>Direccion IP</small>
+            <strong id="ip">Sin evaluar</strong>
+            <span id="ipEstado">Pendiente</span>
+        </div>
+
+        <div class="metric">
+            <small>Hora de acceso</small>
+            <strong id="hora">Sin evaluar</strong>
+            <span id="horaEstado">Pendiente</span>
+        </div>
+
+        <div class="metric">
+            <small>Dispositivo</small>
+            <strong id="equipo">Sin evaluar</strong>
+            <span id="equipoEstado">Pendiente</span>
+        </div>
+
+        <div class="metric">
+            <small>Autenticacion</small>
+            <strong id="sesion">Sin verificar</strong>
+            <span>Identidad FIDO2</span>
+        </div>
+
+    </div>
+</section>
+
+<section class="panel">
+    <h3>03. Politicas Zero Trust - ABAC</h3>
+    <small>Nunca confiar, siempre verificar</small>
+
+    <div class="control">
+        <label for="dispositivo">
+            Estado simulado del dispositivo
+        </label>
+        <select id="dispositivo">
+            <option value="confiable">Confiable</option>
+            <option value="no_confiable">No confiable</option>
+        </select>
+    </div>
+
+    <button class="purple full" onclick="verificarAcceso()">
+        Evaluar acceso protegido
+    </button>
+</section>
+
+<section class="result" aria-live="polite">
+    <h3 id="tituloResultado">Sistema preparado</h3>
+    <p id="resultado" class="muted">
+        Seleccione una operacion para continuar.
+    </p>
+    <p id="httpEstado" class="muted"></p>
+    <p id="recurso"></p>
+</section>
+
+<details>
+    <summary>Detalles tecnicos - Respuesta JSON</summary>
+    <pre id="contexto">Sin peticiones realizadas.</pre>
+</details>
+
+<footer>
+    GRUPO 2 | UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE
+    <br>Laboratorio de Seguridad Informatica
+</footer>
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+
+el("conexion").textContent =
+    location.protocol === "https:"
+    ? "HTTPS activo" : "HTTPS no activo";
+
+function mostrar(titulo, mensaje, ok, estado="") {
+    el("tituloResultado").textContent = titulo;
+    el("tituloResultado").className =
+        ok ? "success" : "error";
+    el("resultado").textContent = mensaje;
+    el("httpEstado").textContent = estado;
+}
+
+function indicador(id, valido, si, no) {
+    el(id).textContent = valido ? si : no;
+    el(id).className = valido ? "success" : "error";
+}
+
+function limpiar() {
+    el("recurso").textContent = "";
+    el("contexto").textContent = "Evaluacion pendiente.";
+
+    for (const id of ["ip","hora","equipo"])
+        el(id).textContent = "Sin evaluar";
+
+    for (const id of ["ipEstado","horaEstado","equipoEstado"]) {
+        el(id).textContent = "Pendiente";
+        el(id).className = "muted";
+    }
+}
+
+async function ejecutar(fn) {
+    const botones = document.querySelectorAll("button");
+    botones.forEach(b => b.disabled = true);
+
+    try {
+        await fn();
+    } catch(error) {
+        mostrar("Operacion no completada",
+                error.message,false);
+    } finally {
+        botones.forEach(b => b.disabled = false);
+    }
+}
+
+async function post(url, cuerpo) {
+    const respuesta = await fetch(url,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(cuerpo)
+    });
+
+    const datos = await respuesta.json();
+
+    if(!respuesta.ok) {
+        el("httpEstado").textContent =
+            "HTTP " + respuesta.status;
+        throw new Error(datos.error || "Operacion rechazada");
+    }
+
+    return datos;
+}
+
+async function registrar() {
+    await ejecutar(async()=>{
+        limpiar();
+
+        const usuario = el("usuario").value.trim();
+        if(!usuario) throw new Error("Ingrese un usuario");
+
+        const opciones = await post(
+            "/register/options",{usuario}
+        );
+
+        const credencial = await navigator.credentials.create({
+            publicKey:
+                PublicKeyCredential
+                .parseCreationOptionsFromJSON(opciones)
+        });
+
+        const datos = await post(
+            "/register/verify",credencial.toJSON()
+        );
+
+        el("contexto").textContent =
+            JSON.stringify(datos,null,2);
+
+        mostrar("Registro exitoso",datos.mensaje,true);
+    });
+}
+
+async function iniciarSesion() {
+    await ejecutar(async()=>{
+        limpiar();
+        el("sesion").textContent = "Sin verificar";
+
+        const usuario = el("usuario").value.trim();
+        if(!usuario) throw new Error("Ingrese un usuario");
+
+        const opciones = await post(
+            "/login/options",{usuario}
+        );
+
+        const credencial = await navigator.credentials.get({
+            publicKey:
+                PublicKeyCredential
+                .parseRequestOptionsFromJSON(opciones)
+        });
+
+        const datos = await post(
+            "/login/verify",credencial.toJSON()
+        );
+
+        el("sesion").textContent = "Autenticado";
+        el("contexto").textContent =
+            JSON.stringify(datos,null,2);
+
+        mostrar("Identidad verificada",datos.mensaje,true);
+    });
+}
+
+async function verificarAcceso() {
+    await ejecutar(async()=>{
+        limpiar();
+
+        const respuesta = await fetch("/protected",{
+            headers:{
+                "X-Device-State":el("dispositivo").value
+            }
+        });
+
+        const datos = await respuesta.json();
+        const c = datos.contexto;
+
+        el("ip").textContent = c.ip;
+        el("hora").textContent = c.hora;
+        el("equipo").textContent = c.dispositivo;
+
+        indicador("ipEstado",c.ip_permitida,
+                  "IP permitida","IP sospechosa");
+
+        indicador("horaEstado",c.horario_permitido,
+                  "Horario permitido","Fuera de horario");
+
+        indicador("equipoEstado",c.dispositivo_confiable,
+                  "Confiable (simulado)","No confiable");
+
+        el("sesion").textContent = respuesta.ok
+            ? "Autenticado"
+            : respuesta.status === 403
+            ? "Sesion revocada"
+            : "Requerida";
+
+        el("contexto").textContent =
+            JSON.stringify(datos,null,2);
+
+        if(respuesta.ok)
+            el("recurso").textContent = datos.recurso || "";
+
+        mostrar(
+            respuesta.ok ? "ACCESO PERMITIDO" : "ACCESO DENEGADO",
+            datos.mensaje,
+            respuesta.ok,
+            "HTTP " + respuesta.status
+        );
+    });
+}
+
+el("dispositivo").addEventListener("change",()=>{
+    limpiar();
+    el("tituloResultado").textContent = "Contexto modificado";
+    el("tituloResultado").className = "";
+    el("resultado").textContent = "Realice una nueva evaluacion.";
+    el("httpEstado").textContent = "";
+});
+
+el("usuario").addEventListener("input",()=>{
+    limpiar();
+    el("tituloResultado").textContent = "Usuario modificado";
+    el("tituloResultado").className = "";
+    el("resultado").textContent = "Verifique su identidad.";
+    el("httpEstado").textContent = "";
+    el("sesion").textContent = "Sin verificar";
+});
+</script>
+</body>
+</html>
